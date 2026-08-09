@@ -1,4 +1,4 @@
-# Clarity
+# WebBlurRemover
 
 A browser extension that removes purely cosmetic blur and interaction-blocking overlays from webpages you already have access to — so you can actually see and click things that a stylesheet decided to hide.
 
@@ -8,7 +8,7 @@ If you've ever hit a page where a button is right there, visually, but a transpa
 
 A lot of "locked" or "blurred" content on the web isn't actually protected by anything — it's just CSS. `filter: blur()` on a paragraph, an invisible overlay with a higher z-index than the button underneath it, `pointer-events: none` slapped onto something that should obviously be clickable. None of that is a security boundary; it's a presentation choice, and sometimes it gets in the way of people who are already allowed to be looking at the page (accessibility needs, a site's own broken CSS after an update, a dev who tunnel-visioned on desktop and never tested keyboard/touch users, whatever).
 
-Clarity draws a hard line around what it will and won't touch. It will remove blur and relax overlays. It will **not** touch logins, paywalls, DRM, CAPTCHAs, or anything gated by the server — if a button is disabled because a form genuinely isn't valid yet, or because you haven't paid, Clarity leaves it alone and tells you why.
+WebBlurRemover draws a hard line around what it will and won't touch. It will remove blur and relax overlays. It will **not** touch logins, paywalls, DRM, CAPTCHAs, or anything gated by the server — if a button is disabled because a form genuinely isn't valid yet, or because you haven't paid, WebBlurRemover leaves it alone and tells you why.
 
 ## What it actually does
 
@@ -27,12 +27,12 @@ This isn't on the Chrome Web Store (yet — PRs welcome if you want to help pack
 
 1. Clone the repo:
    ```bash
-   git clone https://github.com/YOUR-USERNAME/clarity-extension.git
+   git clone https://github.com/YOUR-USERNAME/WebBlurRemover-extension.git
    ```
 2. Open `chrome://extensions` in Chrome, Edge, or Brave.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and select the cloned folder.
-5. Pin the Clarity icon if you want quick access to it.
+5. Pin the WebBlurRemover icon if you want quick access to it.
 
 ## Using it
 
@@ -42,17 +42,17 @@ For a one-off fix, use **Fix This Element…** — it puts the page into a picki
 
 Turn on the **Click Inspector** toggle if you want to see the full diagnostic on every click as you browse — useful for figuring out *why* something isn't working before you decide to touch it.
 
-Domain rules live in the Options page — you can either exclude specific sites (blacklist mode) or restrict Clarity to only run on a specific list (whitelist mode).
+Domain rules live in the Options page — you can either exclude specific sites (blacklist mode) or restrict WebBlurRemover to only run on a specific list (whitelist mode).
 
 ## How the clickability engine works
 
-There are two genuinely different problems bundled under "make it clickable," so Clarity uses two different approaches:
+There are two genuinely different problems bundled under "make it clickable," so WebBlurRemover uses two different approaches:
 
 **Elements the pointer literally can't reach** — `pointer-events: none`, whether set on the element or inherited from a parent — are found by a background scan and fixed with the smallest possible change: an inline override directly on the element, regardless of where in the ancestor chain the `none` came from.
 
-**Elements blocked by something sitting on top of them** — an invisible overlay, a stray modal backdrop that never got cleaned up — can't be found by scanning styles alone, because from a pure CSS standpoint both the overlay and the real button look perfectly clickable. The only way to know is to actually ask the browser what's under the cursor, which is what `elementsFromPoint()` is for. Clarity runs this check on `pointerdown`, and if it finds an overlay sitting on a real target, it relaxes *only* that overlay's `pointer-events` before the native `click` event fires — so the click that actually lands is a completely normal browser click, not something synthesized with `.click()`.
+**Elements blocked by something sitting on top of them** — an invisible overlay, a stray modal backdrop that never got cleaned up — can't be found by scanning styles alone, because from a pure CSS standpoint both the overlay and the real button look perfectly clickable. The only way to know is to actually ask the browser what's under the cursor, which is what `elementsFromPoint()` is for. WebBlurRemover runs this check on `pointerdown`, and if it finds an overlay sitting on a real target, it relaxes *only* that overlay's `pointer-events` before the native `click` event fires — so the click that actually lands is a completely normal browser click, not something synthesized with `.click()`.
 
-Disabled controls are handled more conservatively than either of the above: Clarity will never auto-enable a `disabled` or `aria-disabled` element. There's no reliable way to tell from the DOM alone whether a disabled button is cosmetic or gating something real, so it always requires an explicit click on "Enable interaction," and even then it only strips the attribute — it can't grant you anything the server hasn't already agreed to.
+Disabled controls are handled more conservatively than either of the above: WebBlurRemover will never auto-enable a `disabled` or `aria-disabled` element. There's no reliable way to tell from the DOM alone whether a disabled button is cosmetic or gating something real, so it always requires an explicit click on "Enable interaction," and even then it only strips the attribute — it can't grant you anything the server hasn't already agreed to.
 
 ## What it deliberately does not do
 
