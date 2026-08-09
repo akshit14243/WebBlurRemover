@@ -1,0 +1,17 @@
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Packaging output
+*.zip
+*.crx
+*.pem
+
+# Node, in case tooling gets added later
+node_modules/
+npm-debug.log*

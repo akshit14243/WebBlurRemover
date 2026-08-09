@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Clarity — Settings</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 560px;
+    margin: 40px auto;
+    color: #1c1e21;
+    padding: 0 20px;
+  }
+  h1 { font-size: 20px; }
+  h2 { font-size: 14px; margin-top: 28px; }
+  p.muted { color: #6b7280; font-size: 13px; }
+  fieldset {
+    border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; margin: 0;
+  }
+  legend { font-weight: 600; font-size: 13px; padding: 0 4px; }
+  label { display: block; margin: 6px 0; font-size: 13.5px; }
+  input[type=text] {
+    width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px;
+    font-size: 13.5px; margin-top: 6px;
+  }
+  button {
+    margin-top: 10px; padding: 8px 14px; border-radius: 6px; border: 1px solid #4f7cff;
+    background: #4f7cff; color: white; font-size: 13px; cursor: pointer;
+  }
+  button.secondary { background: white; color: #dc2626; border-color: #fca5a5; }
+  ul#domainList { list-style: none; padding: 0; margin: 10px 0 0; }
+  ul#domainList li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 6px;
+    font-size: 13px;
+  }
+  ul#domainList li button {
+    margin: 0; padding: 3px 8px; font-size: 11.5px;
+    background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5;
+  }
+  #status { font-size: 12.5px; color: #16a34a; margin-left: 10px; }
+</style>
+</head>
+<body>
+  <h1>Clarity — Settings</h1>
+  <p class="muted">
+    Clarity only modifies the visual presentation layer of pages you already
+    have access to. It never bypasses authentication, paywalls, DRM, CAPTCHAs,
+    or other access controls, and all processing happens locally in your browser.
+  </p>
+
+  <h2>Domain list mode</h2>
+  <fieldset>
+    <legend>How the domain list is applied</legend>
+    <label>
+      <input type="radio" name="domainMode" value="blacklist" />
+      Run everywhere <strong>except</strong> the domains below (blacklist)
+    </label>
+    <label>
+      <input type="radio" name="domainMode" value="whitelist" />
+      Run <strong>only</strong> on the domains below (whitelist)
+    </label>
+  </fieldset>
+
+  <h2>Domains</h2>
+  <fieldset>
+    <legend>Add a domain (e.g. example.com)</legend>
+    <input type="text" id="domainInput" placeholder="example.com" />
+    <button id="addDomainBtn">Add domain</button>
+    <ul id="domainList"></ul>
+  </fieldset>
+
+  <p><span id="status"></span></p>
+
+  <script src="options.js"></script>
+</body>
+</html>

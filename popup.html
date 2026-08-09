@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Clarity</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1c1e21;
+    --muted: #6b7280;
+    --accent: #4f7cff;
+    --border: #e5e7eb;
+    --danger: #dc2626;
+    --good: #16a34a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    width: 340px;
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 13px;
+  }
+  header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    font-size: 15px;
+    margin: 0 0 2px;
+    font-weight: 600;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .section {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+  }
+  .row span.label { font-weight: 500; }
+  .switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    display: inline-block;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: #d1d5db; border-radius: 20px; transition: .2s;
+  }
+  .slider:before {
+    content: ""; position: absolute; height: 16px; width: 16px;
+    left: 2px; top: 2px; background: white; border-radius: 50%; transition: .2s;
+  }
+  input:checked + .slider { background: var(--accent); }
+  input:checked + .slider:before { transform: translateX(16px); }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    padding: 7px 10px;
+  }
+  button:hover { background: #f0f1f3; }
+  button.primary {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+  button.primary:hover { filter: brightness(0.95); }
+  button.danger {
+    color: var(--danger); border-color: #fca5a5; background: #fef2f2;
+  }
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+  .count-badge {
+    background: var(--accent); color: white; border-radius: 10px;
+    font-size: 11px; padding: 1px 7px; font-weight: 600;
+  }
+  #list {
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .item:last-child { border-bottom: none; }
+  .item .top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 600;
+  }
+  .item .kind {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .03em;
+    color: var(--accent);
+  }
+  .item .reason {
+    color: var(--muted); font-size: 11.5px; margin: 3px 0 6px;
+  }
+  .item .controls { display: flex; gap: 6px; }
+  .item button { padding: 4px 8px; font-size: 11.5px; }
+  .empty-state {
+    color: var(--muted); text-align: center; padding: 16px 0; font-size: 12px;
+  }
+  .disabled-note {
+    background: #fef9c3; color: #854d0e; padding: 8px 10px; border-radius: 6px;
+    font-size: 11.5px; margin-top: 8px;
+  }
+  .notice {
+    padding: 10px 16px; font-size: 10.5px; color: var(--muted); line-height: 1.4;
+  }
+  footer a { color: var(--accent); text-decoration: none; font-size: 11.5px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Clarity</h1>
+    <p id="domainLabel">Loading…</p>
+  </header>
+
+  <div class="section">
+    <div class="row">
+      <span class="label">Enable on this domain</span>
+      <label class="switch">
+        <input type="checkbox" id="toggleEnabled" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="row">
+      <span class="label">Remove blur</span>
+      <label class="switch">
+        <input type="checkbox" id="toggleBlur" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="row">
+      <span class="label">Restore clickability</span>
+      <label class="switch">
+        <input type="checkbox" id="toggleClick" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="row">
+      <span class="label">Click Inspector (debug)</span>
+      <label class="switch">
+        <input type="checkbox" id="toggleInspector" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div id="domainDisabledNote" class="disabled-note" style="display:none;">
+      This domain is currently excluded in your whitelist/blacklist settings.
+      Open <strong>Options</strong> to change that.
+    </div>
+    <div class="btn-row">
+      <button id="fixElementBtn" class="primary" style="flex:1;">Fix This Element…</button>
+    </div>
+    <p style="color:var(--muted); font-size:11px; margin: 6px 0 0;">
+      Click the button, then click any element on the page to diagnose and fix it. Press Esc to cancel.
+    </p>
+  </div>
+
+  <div class="section">
+    <div class="row">
+      <span class="label">Detected elements <span id="count" class="count-badge">0</span></span>
+      <button id="scanBtn">Scan page</button>
+    </div>
+    <div id="list"></div>
+    <div class="btn-row">
+      <button id="restoreAllBtn" class="danger" style="flex:1;">Restore original page</button>
+    </div>
+  </div>
+
+  <div class="notice">
+    Only modifies the visual presentation and interaction layer of webpages
+    already accessible to you. It does not bypass authentication, paywalls,
+    DRM, security controls, or other access restrictions.
+  </div>
+
+  <footer style="padding: 0 16px 14px;">
+    <a id="optionsLink" href="#">Manage domain whitelist / blacklist →</a>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

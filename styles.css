@@ -1,0 +1,16 @@
+/* styles.css — injected into every page by the content script.
+   Only adds a temporary highlight outline; never affects layout. */
+
+.clarity-highlight {
+  outline: 2px solid #4f7cff !important;
+  outline-offset: 2px !important;
+  transition: outline-color 0.3s ease !important;
+}
+
+/* Applied to <html> while "Fix This Element" selection mode is active,
+   via a class toggled from content.js — makes it obvious the page is in
+   a special picking state. */
+html.clarity-selecting,
+html.clarity-selecting * {
+  cursor: crosshair !important;
+}
